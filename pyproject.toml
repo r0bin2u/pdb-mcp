@@ -1,0 +1,56 @@
+[project]
+name = "pdb-mcp"
+version = "0.1.0"
+description = "Model Context Protocol server for the RCSB Protein Data Bank."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "r0bin2u", email = "halcyonage123@gmail.com" }
+]
+requires-python = ">=3.10"
+keywords = ["mcp", "model-context-protocol", "pdb", "rcsb", "bioinformatics", "protein", "claude"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "httpx>=0.28.1",
+    "mcp[cli]>=1.27.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/r0bin2u/pdb-mcp"
+Repository = "https://github.com/r0bin2u/pdb-mcp"
+Issues = "https://github.com/r0bin2u/pdb-mcp/issues"
+
+[project.scripts]
+pdb-mcp = "pdb_mcp:main"
+
+[build-system]
+requires = ["uv_build>=0.11.7,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "pytest-asyncio>=1.3.0",
+    "respx>=0.23.1",
+    "ruff>=0.15.12",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
