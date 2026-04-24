@@ -6,6 +6,7 @@ from mcp.server.fastmcp import FastMCP
 
 PDB_API = "https://data.rcsb.org/rest/v1/core"
 FILES_API = "https://files.rcsb.org/download"
+MAX_PDB_BYTES = 5 * 1024 * 1024
 
 mcp = FastMCP("pdb-mcp")
 
@@ -71,7 +72,7 @@ async def get_chain_info(pdb_id: str) -> list[dict]:
 
 @mcp.tool()
 async def download_pdb_file(pdb_id: str) -> str:
-    """Download the raw .pdb coordinate file as text.
+    """Download the raw .pdb coordinate file as text. Rejects files larger than 5 MB.
 
     Args:
         pdb_id: 4-character PDB ID, e.g. "1CRN", "6M0J".
@@ -80,6 +81,14 @@ async def download_pdb_file(pdb_id: str) -> str:
     async with httpx.AsyncClient(timeout=60.0) as client:
         r = await client.get(f"{FILES_API}/{pid}.pdb")
         r.raise_for_status()
+        size = len(r.content)
+        if size > MAX_PDB_BYTES:
+            limit_mb = MAX_PDB_BYTES // (1024 * 1024)
+            raise ValueError(
+                f"{pid}.pdb is {size / 1e6:.1f} MB, exceeds the {limit_mb} MB tool limit. "
+                "Large assemblies (ribosomes, virus capsids) should be fetched directly "
+                "from https://files.rcsb.org/ in mmCIF format."
+            )
     return r.text
 
 

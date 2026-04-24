@@ -3,6 +3,7 @@ import pytest
 import respx
 
 from pdb_mcp import (
+    MAX_PDB_BYTES,
     _normalize_pdb_id,
     download_pdb_file,
     get_chain_info,
@@ -66,6 +67,14 @@ async def test_download_pdb_file():
     respx.get(FILE_URL).mock(return_value=httpx.Response(200, text="HEADER ..."))
     result = await download_pdb_file("1crn")
     assert result.startswith("HEADER")
+
+
+@respx.mock
+async def test_download_pdb_file_rejects_oversize():
+    oversize = "A" * (MAX_PDB_BYTES + 1)
+    respx.get(FILE_URL).mock(return_value=httpx.Response(200, text=oversize))
+    with pytest.raises(ValueError, match="exceeds"):
+        await download_pdb_file("1CRN")
 
 
 @pytest.mark.parametrize("bad", ["", "12", "TOOLONG", "1C@N", "   "])
